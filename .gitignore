@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output (GitHub Actions builds and deploys this)
+dist/
+
+# Local logs & env
+*.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

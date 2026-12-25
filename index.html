@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050b09" />
+    <meta
+      name="description"
+      content="PhishGuard is a hackathon visual showcase of a concept phishing-link checker. Every verdict, score and signal is simulated — no URL is fetched or scanned."
+    />
+    <title>PhishGuard — Know before you click. (Simulated prototype)</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" /></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4.5 4.5 0 0 0 6.36 0l2.12-2.12a4.5 4.5 0 0 0-6.36-6.36l-1.2 1.2" /><path d="M13.5 10.5a4.5 4.5 0 0 0-6.36 0l-2.12 2.12a4.5 4.5 0 0 0 6.36 6.36l1.2-1.2" /></symbol>
+      <symbol id="i-safe" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.3 2.9 8.2 7 9.4 4.1-1.2 7-5.1 7-9.4V6l-7-3Z" /><path d="m9 12 2.1 2.1 4.1-4.2" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.2a.8.8 0 0 0 .7 1.2h17a.8.8 0 0 0 .7-1.2L12 4Z" /><path d="M12 10v4.4M12 17.4h.01" /></symbol>
+      <symbol id="i-phish" viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2L8.2 3Z" /><path d="m9 9 6 6M15 9l-6 6" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5h.01" /></symbol>
+      <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><path d="M12 12l6.4-5.2M12 12v9" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" /><path d="M8 10V7.5a4 4 0 0 1 8 0V10" /></symbol>
+    </svg>
+
+    <header class="site-header" id="site-header">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="PhishGuard home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" />
+              <path d="M16 6.5 24.5 10v5.4c0 4.6-3.3 8-8.5 9.6-5.2-1.6-8.5-5-8.5-9.6V10L16 6.5Z" fill="#07110c" />
+              <path d="M16 11.2 20.8 14c0 2.8-1.7 5-4.8 6.2v-9Z" fill="currentColor" />
+              <circle cx="16" cy="14.8" r="1.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-name">Phish<em>Guard</em></span>
+          <span class="brand-version">v0.1</span>
+        </a>
+
+        <nav class="primary-nav" aria-label="Primary">
+          <a href="#demo">Live demo</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+
+        <a class="btn btn--primary btn--small header-cta" href="#demo">
+          Try the demo
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+        </a>
+
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Open menu"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden>
+        <a href="#demo">Live demo <span>01</span></a>
+        <a href="#how-it-works">How it works <span>02</span></a>
+        <a href="#architecture">Architecture <span>03</span></a>
+        <a href="#roadmap">Roadmap <span>04</span></a>
+        <a class="btn btn--primary mobile-nav__cta" href="#demo">Analyze a link <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="kicker hero-anim" data-hero="kicker">
+              <span class="kicker-line" aria-hidden="true"></span>
+              Link intelligence, before the click
+            </p>
+
+            <h1 class="hero-title" id="hero-title">
+              <span class="hero-line"><span data-hero="line">Know before</span></span>
+              <span class="hero-line hero-line--accent"><span data-hero="line">you <em>click.</em></span></span>
+            </h1>
+
+            <p class="hero-lede hero-anim" data-hero="lede">
+              PhishGuard is a concept link checker that reads a URL's warning signs and returns a
+              plain-language verdict — <strong>Safe</strong>, <strong>Suspicious</strong> or
+              <strong>Phishing</strong> — with an illustrative risk score.
+            </p>
+
+            <div class="hero-actions hero-anim" data-hero="actions">
+              <a class="btn btn--primary btn--large" href="#demo">
+                Put a link under the lens
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-down" /></svg>
+              </a>
+              <a class="text-link" href="#how-it-works">
+                See how a verdict forms
+                <span class="text-link__arrow" aria-hidden="true">↓</span>
+              </a>
+            </div>
+
+            <div class="prototype-badge hero-anim" data-hero="badge" role="note">
+              <span class="badge-tag">Hackathon prototype</span>
+              <p>Simulated detection only. Real URL checking is planned for Phase&nbsp;2.</p>
+            </div>
+
+            <noscript>
+              <p class="noscript-note">The interactive demo needs JavaScript. The mock analyzer runs entirely in your browser.</p>
+            </noscript>
+          </div>
+
+          <div class="hero-stage hero-anim" data-hero="stage" aria-label="Simulated link-radar illustration">
+            <div class="hero-canvas-wrap" id="hero-canvas-wrap">
+              <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+              <div class="hero-fallback" aria-hidden="true">
+                <svg viewBox="0 0 520 560">
+                  <defs>
+                    <radialGradient id="fallbackGlow" cx="50%" cy="42%" r="55%">
+                      <stop offset="0" stop-color="#5fe3b3" stop-opacity=".35" />
+                      <stop offset="1" stop-color="#5fe3b3" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="260" cy="240" r="200" fill="url(#fallbackGlow)" />
+                  <circle cx="260" cy="240" r="112" fill="#071611" stroke="#5fe3b3" stroke-opacity=".6" />
+                  <ellipse cx="260" cy="240" rx="112" ry="38" fill="none" stroke="#c7f45d" stroke-opacity=".5" />
+                  <ellipse cx="260" cy="240" rx="42" ry="112" fill="none" stroke="#c7f45d" stroke-opacity=".35" />
+                  <ellipse cx="260" cy="452" rx="226" ry="62" fill="none" stroke="#c7f45d" stroke-opacity=".4" />
+                  <ellipse cx="260" cy="452" rx="150" ry="40" fill="none" stroke="#5fe3b3" stroke-opacity=".35" />
+                  <path d="M148 242c30-58 75-86 120-82 46 4 76 38 106 88" fill="none" stroke="#ff6b5f" stroke-width="2" stroke-linecap="round" />
+                  <circle cx="150" cy="240" r="7" fill="#5fe3b3" />
+                  <circle cx="372" cy="248" r="7" fill="#ff6b5f" />
+                </svg>
+              </div>
+
+              <div class="stage-hud stage-hud--top">
+                <span class="stage-live"><i aria-hidden="true"></i> Simulated feed</span>
+                <span class="stage-coord">Observatory / 01</span>
+              </div>
+
+              <div class="trace-card trace-card--threat" aria-hidden="true">
+                <span class="trace-card__tag"><i></i> Trace 03 · Lookalike domain</span>
+                <strong>paypal-secure-login.xyz</strong>
+                <span class="trace-card__state">Held at the perimeter</span>
+              </div>
+
+              <div class="trace-card trace-card--clean" aria-hidden="true">
+                <span class="trace-card__tag"><i></i> Trace 01 · Clean</span>
+                <strong>example.com/welcome</strong>
+                <span class="trace-card__state">Passed through</span>
+              </div>
+
+              <div class="stage-readout" aria-hidden="true">
+                <div><span>Signal pass</span><strong>0.56 s</strong></div>
+                <div><span>Network calls</span><strong>0</strong></div>
+                <div><span>Illustrative traces</span><strong>3</strong></div>
+              </div>
+            </div>
+            <p class="stage-footnote">Decorative telemetry — not live data.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="signal-marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>Simulated detection</span><i>✦</i>
+          <span>No links fetched</span><i>✦</i>
+          <span>Deterministic mock engine</span><i>✦</i>
+          <span>Hackathon prototype v0.1</span><i>✦</i>
+          <span>Explainable signals</span><i>✦</i>
+          <span>Safe / Suspicious / Phishing</span><i>✦</i>
+          <span>Simulated detection</span><i>✦</i>
+          <span>No links fetched</span><i>✦</i>
+          <span>Deterministic mock engine</span><i>✦</i>
+          <span>Hackathon prototype v0.1</span><i>✦</i>
+          <span>Explainable signals</span><i>✦</i>
+          <span>Safe / Suspicious / Phishing</span><i>✦</i>
+        </div>
+      </div>
+
+      <section class="section demo" id="demo" aria-labelledby="demo-title">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">01</span> Live demo</p>
+            <h2 id="demo-title">Put a link under <em>the lens.</em></h2>
+          </div>
+          <p class="section-note">
+            Paste a URL or pick a sample. The mock engine only reads the shape of the address —
+            nothing is opened, fetched or scanned. Same link in, same simulated verdict out.
+          </p>
+        </div>
+
+        <div class="demo-shell" data-reveal>
+          <div class="demo-disclaimer">
+            <span class="demo-disclaimer__tag"><i aria-hidden="true"></i> Prototype demo</span>
+            <p>Simulated results only — not a real security check.</p>
+            <span class="mono-tag">engine: mock-heuristic-v0.1</span>
+          </div>
+
+          <div class="demo-grid">
+            <div class="demo-main">
+              <form class="scan-form" id="scan-form" novalidate>
+                <label class="field-label" for="url-input">Link to inspect</label>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <svg class="icon input-icon" aria-hidden="true"><use href="#i-link" /></svg>
+                    <input
+                      id="url-input"
+                      name="url"
+                      type="text"
+                      inputmode="url"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      placeholder="example.com/account/verify"
+                      required
+                      aria-describedby="url-hint url-error"
+                      aria-invalid="false"
+                    />
+                  </div>
+                  <button class="btn btn--primary scan-btn" id="scan-btn" type="submit">
+                    <span class="scan-btn__idle">
+                      Analyze link
+                      <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+                    </span>
+                    <span class="scan-btn__busy" hidden>
+                      <span class="spinner" aria-hidden="true"></span>
+                      Reading signals…
+                    </span>
+                  </button>
+                </div>
+                <div class="form-meta">
+                  <p class="form-hint" id="url-hint">Not sure what to paste? Start with a sample:</p>
+                  <p class="form-error" id="url-error" role="alert" hidden></p>
+                </div>
+                <div class="sample-row" id="sample-row" role="group" aria-label="Sample links"></div>
+              </form>
+
+              <div class="result-stage" id="result-stage">
+                <div class="result-empty" id="result-empty">
+                  <div class="empty-radar" aria-hidden="true">
+                    <span class="empty-radar__ring"></span>
+                    <span class="empty-radar__ring"></span>
+                    <span class="empty-radar__sweep"></span>
+                    <span class="empty-radar__dot"></span>
+                    <svg class="icon"><use href="#i-link" /></svg>
+                  </div>
+                  <h3>No link on the table <em>yet.</em></h3>
+                  <p>Paste a URL above or tap a sample chip. A simulated verdict, risk score and signal breakdown will appear right here.</p>
+                </div>
+
+                <article class="result-card" id="result-card" aria-labelledby="result-verdict" hidden></article>
+
+                <div class="scan-veil" id="scan-veil" hidden aria-hidden="true">
+                  <div class="scan-veil__box">
+                    <span class="scan-veil__radar"></span>
+                    <div>
+                      <strong>Running a simulated signal pass</strong>
+                      <span>Reading URL shape · 0 network requests</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="sr-only" id="verdict-announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+            </div>
+
+            <aside class="demo-side" aria-label="Demo statistics and history">
+              <section class="side-card stats-card" aria-labelledby="stats-title">
+                <header class="side-head">
+                  <h3 id="stats-title">Session pulse</h3>
+                  <span class="mono-tag">saved locally</span>
+                </header>
+                <div class="stats-total">
+                  <strong id="stat-total">00</strong>
+                  <span>simulated scans<br />in this ledger</span>
+                </div>
+                <div class="stats-bar" id="stats-bar" role="img" aria-label="No simulated scans yet">
+                  <span class="stats-seg stats-seg--safe" id="seg-safe"></span>
+                  <span class="stats-seg stats-seg--suspicious" id="seg-suspicious"></span>
+                  <span class="stats-seg stats-seg--phishing" id="seg-phishing"></span>
+                </div>
+                <dl class="stats-list">
+                  <div class="stat stat--safe">
+                    <dt><i aria-hidden="true"></i> Safe</dt>
+                    <dd id="stat-safe">0</dd>
+                  </div>
+                  <div class="stat stat--suspicious">
+                    <dt><i aria-hidden="true"></i> Suspicious</dt>
+                    <dd id="stat-suspicious">0</dd>
+                  </div>
+                  <div class="stat stat--phishing">
+                    <dt><i aria-hidden="true"></i> Phishing</dt>
+                    <dd id="stat-phishing">0</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="side-card ledger-card" aria-labelledby="ledger-title">
+                <header class="side-head">
+                  <h3 id="ledger-title">Scan ledger</h3>
+                  <button class="text-btn" id="clear-ledger" type="button">Clear</button>
+                </header>
+                <div class="ledger-empty" id="ledger-empty">
+                  <span class="ledger-empty__mark" aria-hidden="true">∅</span>
+                  <p>No scans yet. Your latest 12 simulated verdicts land here and stay in this browser.</p>
+                </div>
+                <ol class="ledger-list" id="ledger-list"></ol>
+                <p class="ledger-foot">Stored only in this browser. Select an entry to reopen its verdict.</p>
+              </section>
+            </aside>
+          </div>
+
+          <div class="demo-footnote">
+            <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
+            <p>
+              <strong>What this actually is:</strong> a deterministic visual demo. Scores come from
+              URL-structure rules plus a hash-seeded placeholder, not from threat feeds or real
+              analysis. Never use it to judge whether a real link is safe.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section how" id="how-it-works" aria-labelledby="how-title">
+        <div class="how-inner">
+          <div class="section-head" data-reveal>
+            <div>
+              <p class="eyebrow"><span class="eyebrow-num">02</span> How it works</p>
+              <h2 id="how-title">Anatomy of a <em>verdict.</em></h2>
+            </div>
+            <p class="section-note">
+              Five deliberate moves take a pasted link from raw characters to an explainable
+              result. Scroll the steps on desktop and watch the verdict stack assemble.
+            </p>
+          </div>
+
+          <div class="how-layout">
+            <div class="how-sticky">
+              <div class="stack-panel" aria-hidden="true">
+                <div class="stack-topline">
+                  <span>verdict.stack</span>
+                  <span>simulated pipeline</span>
+                </div>
+
+                <div class="stack-scene">
+                  <div class="stack-layers">
+                    <div class="stack-layer stack-layer--raw" data-layer="0" style="--layer-rgb: 199, 244, 93; --y: 172px">
+                      <div class="layer-head">
+                        <span class="layer-tag"><b>01</b> Raw input</span>
+                        <span class="layer-flag">pasted by you</span>
+                      </div>
+                      <div class="layer-raw">
+                        <span class="raw-prompt" aria-hidden="true">›</span>
+                        <code>http://example.com:8080/login/verify-account?id=4821</code>
+                        <span class="raw-caret"></span>
+                      </div>
+                    </div>
+
+                    <div class="stack-layer stack-layer--parsed" data-layer="1" style="--layer-rgb: 95, 227, 179; --y: 86px">
+                      <div class="layer-head">
+                        <span class="layer-tag"><b>02</b> Normalised</span>
+                        <span class="layer-flag">#fragment removed</span>
+                      </div>
+                      <div class="layer-tokens">
+                        <span class="tok tok--risk">http</span><span class="tok">://</span><span class="tok">example.com</span><span class="tok tok--warn">:8080</span><span class="tok tok--warn">/login/verify-account</span><span class="tok">?id=4821</span>
+                      </div>
+                    </div>
+
+                    <div class="stack-layer stack-layer--signals" data-layer="2" style="--layer-rgb: 199, 244, 93; --y: 0px">
+                      <div class="layer-head">
+                        <span class="layer-tag"><b>03</b> Signals</span>
+                        <span class="layer-flag">mock-heuristic-v0.1</span>
+                      </div>
+                      <div class="layer-chips">
+                        <span class="lchip lchip--risk">+14 plain HTTP</span>
+                        <span class="lchip lchip--risk">+12 lure wording</span>
+                        <span class="lchip lchip--risk">+9 port 8080</span>
+                        <span class="lchip lchip--trust">−8 reserved domain</span>
+                        <span class="lchip lchip--neutral">+1 hash pulse</span>
+                      </div>
+                    </div>
+
+                    <div class="stack-layer stack-layer--score" data-layer="3" style="--layer-rgb: 255, 197, 92; --y: -86px">
+                      <div class="layer-head">
+                        <span class="layer-tag"><b>04</b> Risk score</span>
+                        <span class="layer-flag">clamped 0–100</span>
+                      </div>
+                      <div class="layer-score">
+                        <strong>45</strong>
+                        <div class="layer-meter">
+                          <span class="layer-meter__risk" style="--w: 87%"></span>
+                          <span class="layer-meter__trust" style="--w: 13%"></span>
+                        </div>
+                        <small>+53 risk · −8 trust</small>
+                      </div>
+                    </div>
+
+                    <div class="stack-layer stack-layer--verdict" data-layer="4" style="--layer-rgb: 255, 197, 92; --y: -172px">
+                      <div class="layer-head">
+                        <span class="layer-tag"><b>05</b> Verdict</span>
+                        <span class="layer-flag">simulated</span>
+                      </div>
+                      <div class="layer-verdict">
+                        <span class="layer-verdict__icon"><svg class="icon"><use href="#i-alert" /></svg></span>
+                        <strong>Suspicious</strong>
+                        <small>45 / 100 · 87% confidence (mock)</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stack-caption">
+                  <span class="stack-count"><strong id="stack-index">01</strong><span>/ 05</span></span>
+                  <div class="stack-caption__copy">
+                    <strong id="stack-name">URL received</strong>
+                    <span id="stack-state">nothing fetched</span>
+                  </div>
+                  <div class="stack-progress"><span id="stack-progress-bar"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <ol class="how-steps">
+              <li class="how-step is-active" data-step="0" data-step-name="URL received" data-step-state="nothing fetched">
+                <div class="step-meta"><span class="step-num">01</span><span class="step-kicker">Input · nothing leaves the tab</span></div>
+                <h3>URL received</h3>
+                <p>
+                  You paste a link into the demo. The mock engine never opens it, follows it or
+                  sends it anywhere — the characters stay in this browser tab.
+                </p>
+              </li>
+              <li class="how-step" data-step="1" data-step-name="Normalised" data-step-state="address split into parts">
+                <div class="step-meta"><span class="step-num">02</span><span class="step-kicker">Parse · one canonical shape</span></div>
+                <h3>Normalised</h3>
+                <p>
+                  The address is trimmed, given a default <code>https://</code> when no scheme is
+                  present, lowercased at the host and stripped of its <code>#fragment</code>. Then
+                  it is split into scheme, host, port, path and query.
+                </p>
+              </li>
+              <li class="how-step" data-step="2" data-step-name="Signals inspected" data-step-state="rules + placeholder reputation">
+                <div class="step-meta"><span class="step-num">03</span><span class="step-kicker">Inspect · heuristics + placeholder pulse</span></div>
+                <h3>Signals inspected</h3>
+                <p>
+                  Prototype rules read the shape of the link: HTTPS, raw IP hosts, punycode,
+                  watch-listed TLDs, brand names on unrelated domains, lure words and more. A
+                  hash-seeded “reputation pulse” stands in for real threat intelligence.
+                </p>
+              </li>
+              <li class="how-step" data-step="3" data-step-name="Risk scored" data-step-state="weights summed and clamped">
+                <div class="step-meta"><span class="step-num">04</span><span class="step-kicker">Weigh · every signal has a number</span></div>
+                <h3>Risk scored</h3>
+                <p>
+                  Every signal carries an integer weight. Risk-raising signals add to a baseline;
+                  trust signals such as HTTPS or a reserved example domain subtract from it. The
+                  total is clamped to 0–100.
+                </p>
+              </li>
+              <li class="how-step" data-step="4" data-step-name="Verdict issued" data-step-state="label, confidence, explanation">
+                <div class="step-meta"><span class="step-num">05</span><span class="step-kicker">Decide · readable and explainable</span></div>
+                <h3>Verdict issued</h3>
+                <p>
+                  0–29 reads as Safe, 30–64 as Suspicious and 65–100 as Phishing. The card shows
+                  confidence, a plain-language reason and every weight that moved the score. In
+                  this prototype, all of it is simulated.
+                </p>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section architecture" id="architecture" aria-labelledby="arch-title">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">03</span> Architecture · Phase 2 blueprint</p>
+            <h2 id="arch-title">From mock to a <em>real engine.</em></h2>
+          </div>
+          <p class="section-note">
+            The interface is already shaped for a real backend. Only the service behind
+            <code>scanUrl()</code> changes; the dashboard, signals and history stay as they are.
+          </p>
+        </div>
+
+        <div class="arch-panel" data-reveal>
+          <div class="arch-panel__top">
+            <span>Phase 2 / reference architecture</span>
+            <span class="arch-legend"><i></i> planned service boundary</span>
+          </div>
+
+          <div class="arch-flow">
+            <article class="arch-node arch-node--client">
+              <header><span class="node-num">01</span><span class="node-status node-status--live">exists as UI</span></header>
+              <h3>Browser client</h3>
+              <p>The same dashboard. <code>scanUrl()</code> is the single seam that changes.</p>
+              <ul class="node-chips">
+                <li>URL form</li>
+                <li>Verdict card</li>
+                <li>Scan ledger</li>
+              </ul>
+            </article>
+
+            <div class="arch-connector" aria-hidden="true">
+              <span>POST /v1/scan</span>
+              <div class="flow-line"><i></i></div>
+            </div>
+
+            <article class="arch-node arch-node--api">
+              <header><span class="node-num">02</span><span class="node-status">planned API</span></header>
+              <h3>PhishGuard API</h3>
+              <p>Validates requests, rate-limits abuse and orchestrates each scan behind one verdict contract.</p>
+              <ul class="node-chips">
+                <li>Normaliser</li>
+                <li>Orchestrator</li>
+                <li>Verdict cache</li>
+                <li>Audit log</li>
+              </ul>
+            </article>
+
+            <div class="arch-connector" aria-hidden="true">
+              <span>fan-out</span>
+              <div class="flow-line"><i></i></div>
+            </div>
+
+            <div class="arch-engines">
+              <article class="engine-node">
+                <span class="engine-dot engine-dot--mint" aria-hidden="true"></span>
+                <div><h4>Threat intelligence</h4><p>Blocklists, allowlists &amp; brand-domain feeds</p></div>
+                <span class="engine-time">~50 ms</span>
+              </article>
+              <article class="engine-node">
+                <span class="engine-dot engine-dot--lime" aria-hidden="true"></span>
+                <div><h4>Heuristic rules</h4><p>URL structure, redirects, lexical checks</p></div>
+                <span class="engine-time">~10 ms</span>
+              </article>
+              <article class="engine-node">
+                <span class="engine-dot engine-dot--amber" aria-hidden="true"></span>
+                <div><h4>Isolated sandbox</h4><p>Headless render with no access to the user</p></div>
+                <span class="engine-time">~8 s</span>
+              </article>
+              <article class="engine-node">
+                <span class="engine-dot engine-dot--blue" aria-hidden="true"></span>
+                <div><h4>ML classifier</h4><p>Calibrated probability from page &amp; URL features</p></div>
+                <span class="engine-time">~250 ms</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="arch-return" aria-hidden="true">
+            <span>↳ signals merged</span>
+            <span class="arch-return__line"></span>
+            <span>weighted verdict + plain-language explanation → client</span>
+          </div>
+        </div>
+
+        <div class="arch-lower">
+          <div class="contract-card" data-reveal>
+            <div class="contract-top">
+              <span>The swap seam</span>
+              <span>src/services/threatService.js</span>
+            </div>
+            <pre><code><span class="c-comment">// Today: deterministic, offline, always simulated</span>
+<span class="c-key">export async function</span> <span class="c-fn">analyzeUrl</span>(input) {
+  <span class="c-key">return</span> mockScan(input); <span class="c-comment">// no network calls</span>
+}
+
+<span class="c-comment">// Phase 2: the dashboard keeps calling the same function</span>
+<span class="c-key">export async function</span> <span class="c-fn">analyzeUrl</span>(input) {
+  <span class="c-key">const</span> response = <span class="c-key">await</span> api.<span class="c-fn">post</span>(<span class="c-str">'/v1/scan'</span>, { url: input });
+  <span class="c-key">return</span> response.verdict; <span class="c-comment">// same ScanResult shape</span>
+}</code></pre>
+            <p class="contract-foot"><span>contract</span> { score, verdict, confidence, summary, signals[], checkedAt }</p>
+          </div>
+
+          <div class="principles" data-reveal>
+            <p class="principles-title">Non-negotiables for the real build</p>
+            <ul>
+              <li>
+                <span>01</span>
+                <div><strong>Never execute what you inspect.</strong> Fetch on an isolated, egress-only sandbox network — never from the user's browser or the API host.</div>
+              </li>
+              <li>
+                <span>02</span>
+                <div><strong>Explain every verdict.</strong> Return weighted signals and a human summary, not just a number, so people can disagree with the reasoning.</div>
+              </li>
+              <li>
+                <span>03</span>
+                <div><strong>Fail visibly.</strong> A timeout or feed outage lowers confidence; it never silently returns “Safe”.</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section roadmap" id="roadmap" aria-labelledby="roadmap-title">
+        <div class="section-head" data-reveal>
+          <div>
+            <p class="eyebrow"><span class="eyebrow-num">04</span> Roadmap</p>
+            <h2 id="roadmap-title">A small prototype with a <em>serious route.</em></h2>
+          </div>
+          <p class="section-note">
+            Four horizons take PhishGuard from an honest visual demo to a system that can inspect
+            real links safely. Each phase ships behind the same verdict card.
+          </p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="phase-card phase-card--now" data-reveal>
+            <header class="phase-head"><span>Phase 01</span><span class="phase-status phase-status--live">This build</span></header>
+            <p class="phase-window">Horizon · now</p>
+            <h3>Prototype</h3>
+            <p class="phase-copy">A simulated engine, an interactive dashboard and labels that never pretend otherwise.</p>
+            <ul class="phase-list">
+              <li>Deterministic mock analyzer</li>
+              <li>URL-structure signals &amp; weights</li>
+              <li>Local ledger + summary stats</li>
+            </ul>
+          </article>
+
+          <article class="phase-card" data-reveal data-reveal-delay="0.08">
+            <header class="phase-head"><span>Phase 02</span><span class="phase-status">Next</span></header>
+            <p class="phase-window">Horizon · 1–4 weeks</p>
+            <h3>Real parsing &amp; rules</h3>
+            <p class="phase-copy">Swap the mock for a small API that parses links properly and applies versioned, testable rules.</p>
+            <ul class="phase-list">
+              <li>API contract + strict validation</li>
+              <li>Typed rule set with fixtures</li>
+              <li>Explainable scoring pipeline</li>
+            </ul>
+          </article>
+
+          <article class="phase-card" data-reveal data-reveal-delay="0.16">
+            <header class="phase-head"><span>Phase 03</span><span class="phase-status">Later</span></header>
+            <p class="phase-window">Horizon · 1–3 months</p>
+            <h3>Live reputation</h3>
+            <p class="phase-copy">Bring in real threat intelligence and registration data, kept fast and cheap by a verdict cache.</p>
+            <ul class="phase-list">
+              <li>Blocklist &amp; allowlist feeds</li>
+              <li>WHOIS, DNS &amp; certificate age</li>
+              <li>Cache, quotas &amp; feed health</li>
+            </ul>
+          </article>
+
+          <article class="phase-card" data-reveal data-reveal-delay="0.24">
+            <header class="phase-head"><span>Phase 04</span><span class="phase-status">Explore</span></header>
+            <p class="phase-window">Horizon · 3+ months</p>
+            <h3>Detonation &amp; ML</h3>
+            <p class="phase-copy">Open suspicious links only inside an isolated sandbox, then learn from confirmed verdicts.</p>
+            <ul class="phase-list">
+              <li>Headless browser sandbox</li>
+              <li>Redirect &amp; visual diffing</li>
+              <li>Calibrated risk model</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="roadmap-foot" data-reveal>
+          <p>Horizons are indicative and depend on team size, data-source access and legal review.</p>
+          <a class="text-link" href="#demo">Reopen the prototype <span class="text-link__arrow" aria-hidden="true">↑</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-cta" data-reveal>
+        <p class="eyebrow eyebrow--center"><span class="eyebrow-num">05</span> Try the prototype</p>
+        <h2>Know before<br /><em>you click.</em></h2>
+        <a class="btn btn--primary btn--large" href="#demo">
+          Run a simulated scan
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-down" /></svg>
+        </a>
+        <p class="footer-cta__note">No sign-up. No network calls. Just a look at how a verdict forms.</p>
+      </div>
+
+      <div class="footer-wordmark" aria-hidden="true">PHISHGUARD</div>
+
+      <div class="footer-base">
+        <a class="brand" href="#top" aria-label="PhishGuard back to top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" />
+              <path d="M16 6.5 24.5 10v5.4c0 4.6-3.3 8-8.5 9.6-5.2-1.6-8.5-5-8.5-9.6V10L16 6.5Z" fill="#07110c" />
+              <path d="M16 11.2 20.8 14c0 2.8-1.7 5-4.8 6.2v-9Z" fill="currentColor" />
+              <circle cx="16" cy="14.8" r="1.5" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="brand-name">Phish<em>Guard</em></span>
+        </a>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="#demo">Live demo</a>
+          <a href="#how-it-works">How it works</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+        <a class="text-link footer-top" href="#top">Back to top <span class="text-link__arrow" aria-hidden="true">↑</span></a>
+      </div>
+
+      <div class="footer-legal">
+        <p>
+          <strong>Hackathon prototype — not a security product.</strong> PhishGuard is a concept
+          showcase. Every verdict, score, signal and confidence value is simulated. No URL you
+          enter is fetched, opened, crawled or scanned, and nothing you type leaves this browser.
+          Do not use this demo to decide whether a real link is safe.
+        </p>
+        <p>
+          Built as a visual showcase · 2026 · Three.js, GSAP, Lenis &amp; Vite. Typefaces:
+          Bricolage Grotesque, Instrument Serif, Instrument Sans, IBM Plex Mono (SIL OFL).
+        </p>
+      </div>
+    </footer>
+
+    <div class="demo-ribbon" role="note" aria-label="Prototype disclaimer">
+      <span class="ribbon-tag"><i aria-hidden="true"></i> Prototype demo</span>
+      <span class="ribbon-copy ribbon-copy--full">Simulated results only · illustrative, not a real security check</span>
+      <span class="ribbon-copy ribbon-copy--short">Simulated results · illustrative only</span>
+      <span class="ribbon-extra">No links fetched, opened or scanned</span>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
